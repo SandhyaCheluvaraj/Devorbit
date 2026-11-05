@@ -1,0 +1,168 @@
+
+/* Topbar container */
+.topbar {
+  height: var(--topbar-height);
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 24px;
+
+  position: sticky;
+  top: 0;
+  z-index: 30;
+
+  color: var(--color-text-primary);
+  background: var(--glass-background);
+  border-bottom: 1px solid var(--glass-border);
+
+  backdrop-filter: blur(var(--glass-blur));
+  box-shadow: var(--shadow-glass);
+}
+
+/* Search */
+.topbar__search {
+  width: 384px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 16px;
+
+  background: rgba(255, 255, 255, 0.035);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+
+  transition: all 200ms ease;
+}
+
+.topbar__search:focus-within {
+  background: rgba(255, 255, 255, 0.055);
+  border-color: var(--color-primary);
+  box-shadow: 0 0 20px var(--color-primary-soft);
+}
+
+.topbar__search-icon {
+  color: var(--color-text-muted);
+  flex-shrink: 0;
+}
+
+.topbar__search input {
+  width: 100%;
+  color: var(--color-text-primary);
+  background: transparent;
+  border: none;
+  outline: none;
+  font: inherit;
+  font-size: 14px;
+}
+
+.topbar__search input::placeholder {
+  color: var(--color-text-muted);
+}
+
+.topbar__shortcut {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+
+  color: var(--color-text-muted);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-sm);
+  font-size: 12px;
+}
+
+/* Actions */
+.topbar__actions {
+  display: flex;
+  align-items: center;
+  gap: 20px;
+}
+
+.topbar__icon-button {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+
+  color: var(--color-text-secondary);
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  cursor: pointer;
+  transition: background 200ms ease;
+}
+
+.topbar__icon-button:hover {
+  color: var(--color-text-primary);
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.topbar__notification-dot {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  width: 8px;
+  height: 8px;
+
+  background: var(--color-primary);
+  border-radius: 50%;
+  box-shadow: 0 0 10px var(--color-primary-glow);
+}
+
+/* Profile */
+.topbar__profile {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px;
+
+  background: transparent;
+  border: none;
+  border-radius: var(--radius-md);
+  color: var(--color-text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition: background 200ms ease;
+}
+
+.topbar__profile:hover {
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.topbar__avatar {
+  width: 36px;
+  height: 36px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  color: var(--color-primary);
+  background: linear-gradient(
+    135deg,
+    var(--color-surface-hover),
+    var(--color-surface-raised)
+  );
+
+  border: 1px solid var(--color-primary-soft);
+  border-radius: 50%;
+  box-shadow: var(--shadow-glow);
+  font-size: 14px;
+  font-weight: 600;
+}
+
+.topbar__profile-name {
+  font-size: 14px;
+  font-weight: 500;
+}
+
+.topbar__profile-description {
+  margin-top: 2px;
+  color: var(--color-text-muted);
+  font-size: 12px;
+}
+
+.topbar__profile-chevron {
+  color: var(--color-text-muted);
+}

@@ -1,0 +1,64 @@
+
+:root {
+  /* =================================
+     BRAND COLORS
+  ================================= */
+  --color-primary: #00D6B0;
+  --color-primary-hover: #00BFA0;
+  --color-primary-soft: rgba(0, 214, 176, 0.12);
+  --color-primary-glow: rgba(0, 214, 176, 0.18);
+
+  /* =================================
+     BACKGROUNDS
+  ================================= */
+  --color-background: #080F0E;
+  --color-surface: #0B1715;
+  --color-surface-raised: #102522;
+  --color-surface-hover: #17302B;
+
+  /* =================================
+     TEXT
+  ================================= */
+  --color-text-primary: #E5F2EF;
+  --color-text-secondary: #A6B8B3;
+  --color-text-muted: #7D9690;
+
+  /* =================================
+     BORDERS
+  ================================= */
+  --color-border: rgba(255, 255, 255, 0.08);
+  --color-border-strong: rgba(255, 255, 255, 0.14);
+
+  /* =================================
+     GLASS EFFECTS
+  ================================= */
+  --glass-background: rgba(16, 37, 34, 0.65);
+  --glass-border: rgba(255, 255, 255, 0.09);
+  --glass-blur: 20px;
+
+  /* =================================
+     SHADOWS
+  ================================= */
+  --shadow-glass: 0 8px 30px rgba(0, 0, 0, 0.15);
+  --shadow-glow: 0 0 22px rgba(0, 214, 176, 0.18);
+
+  /* =================================
+     LAYOUT
+  ================================= */
+  --sidebar-width: 256px;
+  --sidebar-collapsed-width: 80px;
+  --topbar-height: 64px;
+
+  /* =================================
+     BORDER RADIUS
+  ================================= */
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-xl: 20px;
+
+  /* =================================
+     TYPOGRAPHY
+  ================================= */
+  --font-family: Inter, sans-serif;
+}
