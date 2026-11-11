@@ -1,6 +1,7 @@
 
 from agents.agent import Agent
-from providers.mock_provider import MockProvider
+from config import load_provider_config
+from providers.factory import create_provider
 from tools.calculator import calculator
 from tools.registry import ToolRegistry
 from tools.text_analyzer import text_analyzer
@@ -12,25 +13,39 @@ def main():
     registry.register("calculator", calculator)
     registry.register("text_analyzer", text_analyzer)
 
-    provider = MockProvider()
-
+    config = load_provider_config()
+    provider = create_provider(config)
     agent = Agent(
         provider=provider,
         registry=registry,
         max_steps=5,
     )
 
-    requests = [
-        "25 + 35",
-        "analyze: DevOrbit is my AI workspace.",
-        "10 / 0",
-        "Hello DevOrbit",
-    ]
+    print("\nWelcome to DevOrbit AI Agent!")
+    print(f"Active provider: {config.provider}")
+    print("Type 'exit' or 'quit' to stop.\n")
 
-    for request in requests:
-        print(f"\nUser: {request}")
-        response = agent.run(request)
-        print(f"Agent: {response}")
+    while True:
+        try:
+            user_input = input("You: ").strip()
+
+            if user_input.lower() in {"exit", "quit"}:
+                print("Goodbye!")
+                break
+
+            if not user_input:
+                continue
+
+            response = agent.run(user_input)
+            print(f"Agent: {response}\n")
+
+        except (KeyboardInterrupt, EOFError):
+            print("\nGoodbye!")
+            break
+
+        except Exception as error:
+            print(f"Agent error: {error}\n")
+
 
 
 if __name__ == "__main__":
