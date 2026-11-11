@@ -2,8 +2,11 @@
 import re
 from typing import Any
 
+from providers.base import BaseProvider
+from agents.models import ToolCall, FinalResponse
 
-class MockProvider:
+
+class MockProvider(BaseProvider):
     """Simulates an AI model selecting tools."""
 
     def decide(self, user_input: str) -> dict[str, Any]:
@@ -57,28 +60,32 @@ class MockProvider:
         self,
         user_input: str,
         history: list[dict[str, Any]],
-    ) -> dict[str, Any]:
-        """Decide what to do next using previous tool results."""
+    ) -> ToolCall | FinalResponse:
+        """Decide the next action based on execution history."""
 
+        # Return the result after a tool has executed.
         if history:
-            last_result = history[-1]
+            last_event = history[-1]
 
-            if last_result["type"] == "tool_result":
-                return {
-                    "type": "final",
-                    "content": (
-                        f"Tool '{last_result['tool']}' returned: "
-                        f"{last_result['result']}"
-                    ),
-                }
+            if last_event["type"] == "tool_result":
+                return FinalResponse(
+                    content=str(last_event["result"])
+                )
 
-            if last_result["type"] == "tool_error":
-                return {
-                    "type": "final",
-                    "content": (
-                        f"Tool '{last_result['tool']}' failed: "
-                        f"{last_result['error']}"
-                    ),
-                }
+            if last_event["type"] == "tool_error":
+                return FinalResponse(
+                    content=str(last_event["error"])
+                )
 
-        return self.decide(user_input)
+        # No previous tool execution: choose an action.
+        decision = self.decide(user_input)
+
+        if decision["type"] == "tool_call":
+            return ToolCall(
+                tool=decision["tool"],
+                arguments=decision["arguments"],
+            )
+
+        return FinalResponse(
+            content=decision["content"]
+        )

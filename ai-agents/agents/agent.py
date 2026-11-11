@@ -1,14 +1,15 @@
 
 from typing import Any
 
-from providers.mock_provider import MockProvider
+from providers.base import BaseProvider
 from tools.registry import ToolRegistry
+from agents.models import ToolCall, FinalResponse
 
 
 class Agent:
     def __init__(
         self,
-        provider: MockProvider,
+        provider: BaseProvider,
         registry: ToolRegistry,
         max_steps: int = 5,
     ):
@@ -30,16 +31,32 @@ class Agent:
                 history,
             )
 
-            print(f"Step {step + 1}: {decision['type']}")
+            # Backward compatibility with dictionary-based providers
+            if isinstance(decision, dict):
+                if decision.get("type") == "tool_call":
+                    decision = ToolCall(
+                        tool=decision.get("tool"),
+                        arguments=decision.get("arguments", {}),
+                    )
+                elif decision.get("type") == "final":
+                    decision = FinalResponse(
+                        content=decision.get("content", ""),
+                    )
+                else:
+                    return "Agent received an invalid decision."
 
-            if decision["type"] == "final":
-                return str(decision["content"])
+            print(f"Step {step + 1}: {decision.type}")
 
-            if decision["type"] != "tool_call":
+            # Final response
+            if isinstance(decision, FinalResponse):
+                return str(decision.content)
+
+            # Tool call
+            if not isinstance(decision, ToolCall):
                 return "Agent received an invalid decision."
 
-            tool_name = decision.get("tool")
-            arguments = decision.get("arguments", {})
+            tool_name = decision.tool
+            arguments = decision.arguments
 
             if not isinstance(tool_name, str):
                 return "Invalid tool name."
