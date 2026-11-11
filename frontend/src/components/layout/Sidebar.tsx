@@ -38,7 +38,7 @@ function Sidebar() {
 
         {!collapsed && (
           <span className="sidebar__brand">
-            TwilightForge
+            DevOrbit
           </span>
         )}
       </div>
