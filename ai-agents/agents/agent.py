@@ -1,0 +1,69 @@
+
+from typing import Any
+
+from providers.mock_provider import MockProvider
+from tools.registry import ToolRegistry
+
+
+class Agent:
+    def __init__(
+        self,
+        provider: MockProvider,
+        registry: ToolRegistry,
+        max_steps: int = 5,
+    ):
+        if max_steps < 1:
+            raise ValueError("max_steps must be at least 1")
+
+        self.provider = provider
+        self.registry = registry
+        self.max_steps = max_steps
+
+    def run(self, user_input: str) -> str:
+        """Run the agent until a final answer or step limit."""
+
+        history: list[dict[str, Any]] = []
+
+        for step in range(self.max_steps):
+            decision = self.provider.decide_next(
+                user_input,
+                history,
+            )
+
+            print(f"Step {step + 1}: {decision['type']}")
+
+            if decision["type"] == "final":
+                return str(decision["content"])
+
+            if decision["type"] != "tool_call":
+                return "Agent received an invalid decision."
+
+            tool_name = decision.get("tool")
+            arguments = decision.get("arguments", {})
+
+            if not isinstance(tool_name, str):
+                return "Invalid tool name."
+
+            if not isinstance(arguments, dict):
+                return "Invalid tool arguments."
+
+            try:
+                result = self.registry.execute(
+                    tool_name,
+                    **arguments,
+                )
+
+                history.append({
+                    "type": "tool_result",
+                    "tool": tool_name,
+                    "result": result,
+                })
+
+            except (ValueError, TypeError, ZeroDivisionError) as error:
+                history.append({
+                    "type": "tool_error",
+                    "tool": tool_name,
+                    "error": str(error),
+                })
+
+        return "Agent stopped: maximum execution steps reached."
