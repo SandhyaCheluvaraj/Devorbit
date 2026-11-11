@@ -57,6 +57,7 @@ class Agent:
 
             tool_name = decision.tool
             arguments = decision.arguments
+            call_id = decision.call_id
 
             if not isinstance(tool_name, str):
                 return "Invalid tool name."
@@ -69,17 +70,21 @@ class Agent:
                     tool_name,
                     **arguments,
                 )
-
                 history.append({
                     "type": "tool_result",
                     "tool": tool_name,
+                    "arguments": arguments,
+                    "call_id": call_id,
                     "result": result,
                 })
+
 
             except (ValueError, TypeError, ZeroDivisionError) as error:
                 history.append({
                     "type": "tool_error",
                     "tool": tool_name,
+                    "arguments": arguments,
+                    "call_id": call_id,
                     "error": str(error),
                 })
 
