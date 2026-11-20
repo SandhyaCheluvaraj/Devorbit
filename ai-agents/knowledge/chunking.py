@@ -1,0 +1,220 @@
+
+import re
+from dataclasses import dataclass
+
+from knowledge.models import KnowledgeSource
+
+
+@dataclass
+class KnowledgeChunk:
+    source_id: str
+    source_title: str
+    chunk_index: int
+    content: str
+
+
+def split_fixed_size(
+    text: str,
+    chunk_size: int,
+    overlap: int,
+) -> list[str]:
+    """
+    Split text into fixed-size overlapping chunks.
+
+    Used when meaningful sentence or word boundaries
+    are unavailable.
+    """
+    chunks = []
+    step = chunk_size - overlap
+
+    for start in range(0, len(text), step):
+        content = text[start:start + chunk_size]
+
+        if content:
+            chunks.append(content)
+
+        if start + chunk_size >= len(text):
+            break
+
+    return chunks
+
+
+
+def split_into_units(text: str, chunk_size: int) -> list[str]:
+    """
+    Split content into meaningful units.
+
+    Preserve fenced code blocks as complete units.
+    Split ordinary paragraphs into sentences when needed.
+    """
+    import re
+
+    units = []
+
+    # Match complete fenced code blocks or ordinary text.
+    sections = re.split(
+        r"(```[\s\S]*?```)",
+        text.strip(),
+    )
+
+    for section in sections:
+        section = section.strip()
+
+        if not section:
+            continue
+
+        # Keep fenced code blocks intact.
+        if section.startswith("```") and section.endswith("```"):
+            units.append(section)
+            continue
+
+        paragraphs = re.split(r"\n\s*\n+", section)
+
+        for paragraph in paragraphs:
+            paragraph = paragraph.strip()
+
+            if not paragraph:
+                continue
+
+            if len(paragraph) <= chunk_size:
+                units.append(paragraph)
+                continue
+
+            sentences = re.split(
+                r"(?<=[.!?])\s+",
+                paragraph,
+            )
+
+            for sentence in sentences:
+                sentence = sentence.strip()
+
+                if not sentence:
+                    continue
+
+                if len(sentence) <= chunk_size:
+                    units.append(sentence)
+                    continue
+
+                # Split long sentences at word boundaries.
+                words = sentence.split()
+                current = ""
+
+                for word in words:
+                    candidate = f"{current} {word}".strip()
+
+                    if current and len(candidate) > chunk_size:
+                        units.append(current)
+                        current = word
+                    else:
+                        current = candidate
+
+                if current:
+                    units.append(current)
+
+    return units
+
+def chunk_source(
+    source: KnowledgeSource,
+    chunk_size: int = 500,
+    overlap: int = 100,
+) -> list[KnowledgeChunk]:
+
+    if chunk_size <= 0:
+        raise ValueError("chunk_size must be positive.")
+
+    if overlap < 0 or overlap >= chunk_size:
+        raise ValueError(
+            "overlap must be >= 0 and smaller than chunk_size."
+        )
+
+    text = source.content.strip()
+
+    if not text:
+        return []
+
+
+    # Fall back to fixed-size splitting when the text
+    # has no whitespace boundaries.
+    if not any(char.isspace() for char in text):
+        fixed_chunks = split_fixed_size(
+            text,
+            chunk_size,
+            overlap,
+        )
+
+        return [
+            KnowledgeChunk(
+                source_id=source.id,
+                source_title=source.title,
+                chunk_index=index,
+                content=content,
+            )
+            for index, content in enumerate(fixed_chunks)
+        ]
+
+    units = split_into_units(text, chunk_size)
+
+    chunks = []
+    current_units = []
+    current_length = 0
+
+    def save_chunk():
+        if not current_units:
+            return
+
+        content = "\n\n".join(current_units)
+
+        chunks.append(
+            KnowledgeChunk(
+                source_id=source.id,
+                source_title=source.title,
+                chunk_index=len(chunks),
+                content=content,
+            )
+        )
+
+    for unit in units:
+        separator_length = 2 if current_units else 0
+        required_length = current_length + separator_length + len(unit)
+
+        if current_units and required_length > chunk_size:
+            save_chunk()
+
+            # Reuse complete units for overlap.
+            overlap_units = []
+            overlap_length = 0
+
+            for previous_unit in reversed(current_units):
+                proposed_length = (
+                    overlap_length
+                    + len(previous_unit)
+                    + (2 if overlap_units else 0)
+                )
+
+                if proposed_length > overlap:
+                    break
+
+                overlap_units.insert(0, previous_unit)
+                overlap_length = proposed_length
+
+            current_units = overlap_units
+            current_length = overlap_length
+
+            # Prevent overlap from consuming the entire
+            # available space for the next unit.
+            if (
+                current_units
+                and current_length + 2 + len(unit) > chunk_size
+            ):
+                current_units = []
+                current_length = 0
+
+        if current_units:
+            current_length += 2
+
+        current_units.append(unit)
+        current_length += len(unit)
+
+    save_chunk()
+
+    return chunks
