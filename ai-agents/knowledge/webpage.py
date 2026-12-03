@@ -12,6 +12,8 @@ from knowledge.code_repair.engine import CodeRepairEngine
 from knowledge.code_repair.registry import CodeRepairRegistry
 from knowledge.code_repair.models import CodeRepairRequest, RepairStatus
 from knowledge.code_repair.languages.python import PythonRepairHandler
+from knowledge.block_extractor import extract_blocks
+from knowledge.block_renderer import blocks_to_markdown
 
 def validate_public_url(url: str) -> None:
     """Validate that a URL points to a public HTTP(S) address."""
@@ -317,6 +319,79 @@ def extract_webpage(
     return KnowledgeSource(
         title=title,
         content=text,
+        source_type=SourceType.WEBPAGE,
+        url=url,
+        save_to_kb=save_to_kb,
+    )
+
+
+def extract_webpage_structured(
+    url: str,
+    save_to_kb: bool = False,
+) -> KnowledgeSource:
+    """
+    Extract webpage content using structured content blocks.
+
+    This is an experimental alternative to extract_webpage().
+    The existing extraction pipeline remains unchanged.
+    """
+    validate_public_url(url)
+
+    response = requests.get(
+        url,
+        timeout=10,
+        allow_redirects=False,
+        headers={"User-Agent": "DevOrbit/1.0"},
+        stream=True,
+    )
+
+    try:
+        response.raise_for_status()
+
+        if 300 <= response.status_code < 400:
+            raise ValueError("Redirects are not supported.")
+
+        content_type = response.headers.get(
+            "Content-Type", ""
+        ).lower()
+
+        if "text/html" not in content_type:
+            raise ValueError("URL must return an HTML page.")
+
+        max_bytes = 2 * 1024 * 1024
+        chunks = []
+        total_bytes = 0
+
+        for chunk in response.iter_content(chunk_size=8192):
+            total_bytes += len(chunk)
+
+            if total_bytes > max_bytes:
+                raise ValueError("Webpage exceeds maximum size.")
+
+            chunks.append(chunk)
+
+        html = b"".join(chunks).decode(
+            response.encoding or "utf-8",
+            errors="replace",
+        )
+
+    finally:
+        response.close()
+
+    soup = BeautifulSoup(html, "html.parser")
+
+    title = (
+        soup.title.get_text(strip=True)
+        if soup.title
+        else url
+    )
+
+    blocks = extract_blocks(html)
+    content = blocks_to_markdown(blocks)
+
+    return KnowledgeSource(
+        title=title,
+        content=content,
         source_type=SourceType.WEBPAGE,
         url=url,
         save_to_kb=save_to_kb,

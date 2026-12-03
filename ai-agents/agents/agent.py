@@ -19,10 +19,10 @@ class Agent:
         self.provider = provider
         self.registry = registry
         self.max_steps = max_steps
+    def run_with_trace(self, user_input: str) -> dict[str, Any]:
+        """Run the agent and return its response and tool activity."""
 
-    def run(self, user_input: str) -> str:
-        """Run the agent until a final answer or step limit."""
-
+        events: list[dict[str, Any]] = []
         history: list[dict[str, Any]] = []
 
         for step in range(self.max_steps):
@@ -31,7 +31,6 @@ class Agent:
                 history,
             )
 
-            # Backward compatibility with dictionary-based providers
             if isinstance(decision, dict):
                 if decision.get("type") == "tool_call":
                     decision = ToolCall(
@@ -42,50 +41,75 @@ class Agent:
                     decision = FinalResponse(
                         content=decision.get("content", ""),
                     )
-                else:
-                    return "Agent received an invalid decision."
 
-            print(f"Step {step + 1}: {decision.type}")
-
-            # Final response
             if isinstance(decision, FinalResponse):
-                return str(decision.content)
+                events.append({
+                    "title": "Final response generated",
+                    "detail": str(decision.content),
+                })
+                return {
+                    "response": str(decision.content),
+                    "events": events,
+                }
 
-            # Tool call
             if not isinstance(decision, ToolCall):
-                return "Agent received an invalid decision."
+                return {
+                    "response": "Agent received an invalid decision.",
+                    "events": events,
+                }
 
             tool_name = decision.tool
             arguments = decision.arguments
-            call_id = decision.call_id
 
-            if not isinstance(tool_name, str):
-                return "Invalid tool name."
+            if not isinstance(tool_name, str) or not isinstance(arguments, dict):
+                return {
+                    "response": "Invalid tool call.",
+                    "events": events,
+                }
 
-            if not isinstance(arguments, dict):
-                return "Invalid tool arguments."
+            events.append({
+                "title": f"Tool selected: {tool_name}",
+                "detail": f"Arguments: {arguments}",
+            })
 
             try:
                 result = self.registry.execute(
                     tool_name,
                     **arguments,
                 )
+
                 history.append({
                     "type": "tool_result",
                     "tool": tool_name,
                     "arguments": arguments,
-                    "call_id": call_id,
+                    "call_id": decision.call_id,
                     "result": result,
                 })
 
+                events.append({
+                    "title": f"Tool executed: {tool_name}",
+                    "detail": str(result),
+                })
 
             except (ValueError, TypeError, ZeroDivisionError) as error:
                 history.append({
                     "type": "tool_error",
                     "tool": tool_name,
                     "arguments": arguments,
-                    "call_id": call_id,
+                    "call_id": decision.call_id,
                     "error": str(error),
                 })
 
-        return "Agent stopped: maximum execution steps reached."
+                events.append({
+                    "title": f"Tool failed: {tool_name}",
+                    "detail": str(error),
+                })
+
+        return {
+            "response": "Agent stopped: maximum execution steps reached.",
+            "events": events,
+        }
+    def run(self, user_input: str) -> str:
+        """Run the agent and return only its final response."""
+        result = self.run_with_trace(user_input)
+        return result["response"]

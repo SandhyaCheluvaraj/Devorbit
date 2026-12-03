@@ -1,0 +1,7 @@
+Python Inheritance
+
+Inheritance allows a child class to reuse methods
+and properties from a parent class.
+
+The super() function allows the child class
+to call methods from its parent class.

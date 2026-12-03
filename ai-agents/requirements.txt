@@ -1,3 +1,9 @@
 python-dotenv
 pytest
 openai
+fastapi
+uvicorn
+requests
+beautifulsoup4
+httpx
+python-multipart
