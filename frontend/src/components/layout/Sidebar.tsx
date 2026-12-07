@@ -1,5 +1,6 @@
 
 import { useState } from "react"
+import { NavLink } from "react-router-dom"
 import {
   Home,
   BookOpen,
@@ -9,21 +10,28 @@ import {
   ChevronLeft,
   ChevronRight,
   Sparkles,
+  Bot,
+  BookOpenText,
 } from "lucide-react"
 
 import "@/styles/components/sidebar.css"
 
 const navigationItems = [
-  { label: "Home", icon: Home },
-  { label: "Learn", icon: BookOpen },
-  { label: "Workbench", icon: Code2 },
-  { label: "AI Lab", icon: BrainCircuit },
-  { label: "Projects", icon: FolderKanban },
+  { label: "Home", icon: Home, path: "/" },
+  { label: "Learn", icon: BookOpen, path: "/learn" },
+  { label: "Workbench", icon: Code2, path: "/workbench" },
+  { label: "AI Lab", icon: BrainCircuit, path: "/ai-lab" },
+  { label: "General Agent", icon: Bot, path: "/ai-lab/general" },
+  {
+    label: "Knowledge Agent",
+    icon: BookOpenText,
+    path: "/ai-lab/knowledge",
+  },
+  { label: "Projects", icon: FolderKanban, path: "/projects" },
 ]
 
 function Sidebar() {
   const [collapsed, setCollapsed] = useState(false)
-  const [activeItem, setActiveItem] = useState("Home")
 
   return (
     <aside
@@ -37,9 +45,7 @@ function Sidebar() {
         </div>
 
         {!collapsed && (
-          <span className="sidebar__brand">
-            DevOrbit
-          </span>
+          <span className="sidebar__brand">DevOrbit</span>
         )}
       </div>
 
@@ -52,21 +58,22 @@ function Sidebar() {
 
         {navigationItems.map((item) => {
           const Icon = item.icon
-          const isActive = activeItem === item.label
 
           return (
-            <button
-              key={item.label}
-              onClick={() => setActiveItem(item.label)}
+            <NavLink
+              key={item.path}
+              to={item.path}
+              end={item.path === "/"}
               title={collapsed ? item.label : undefined}
-              className={`sidebar__item ${
-                isActive ? "sidebar__item--active" : ""
-              }`}
+              className={({ isActive }) =>
+                `sidebar__item ${
+                  isActive ? "sidebar__item--active" : ""
+                }`
+              }
             >
               <Icon size={20} />
-
               {!collapsed && <span>{item.label}</span>}
-            </button>
+            </NavLink>
           )
         })}
       </nav>
