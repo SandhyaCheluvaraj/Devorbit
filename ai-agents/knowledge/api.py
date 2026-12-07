@@ -1,7 +1,14 @@
 
 import os
-
+from config import load_provider_config
 from dotenv import load_dotenv
+from pathlib import Path
+from tempfile import TemporaryDirectory
+
+from starlette.concurrency import run_in_threadpool
+
+from knowledge.parsers.docling_parser import DoclingParser
+
 from fastapi import (
     APIRouter,
     File,
@@ -75,32 +82,20 @@ class MockKnowledgeGenerator:
 
 def get_generator():
 
-    provider = os.getenv(
-        "AI_PROVIDER",
-        "mock",
-    ).lower()
+    config = load_provider_config()
 
-    if provider == "mock":
+    if config.provider == "mock":
         return MockKnowledgeGenerator()
 
-    if provider == "openai":
-        api_key = os.getenv("AI_API_KEY")
-
-        if not api_key:
-            raise ValueError(
-                "AI_API_KEY is required for OpenAI."
-            )
-
+    if config.provider in {"openai", "groq"}:
         return KnowledgeGenerator(
-            api_key=api_key,
-            model=os.getenv(
-                "AI_MODEL",
-                "gpt-4o-mini",
-            ),
+            api_key=config.api_key,
+            model=config.model,
+            provider=config.provider,
         )
 
     raise ValueError(
-        f"Unsupported AI_PROVIDER: {provider}"
+        f"Unsupported AI_PROVIDER: {config.provider}"
     )
 
 
@@ -293,3 +288,86 @@ async def upload_note(
         "saved": save_to_kb,
         "character_count": len(content),
     }
+
+
+# -----------------------------------------
+# 5. Upload PDF Documents
+# -----------------------------------------
+
+@router.post("/pdf/upload")
+async def upload_pdf(
+    file: UploadFile = File(...),
+    save_to_kb: bool = Form(False),
+):
+    filename = file.filename or "untitled.pdf"
+    maximum_bytes = 20_000_000
+
+    try:
+        if not filename.lower().endswith(".pdf"):
+            raise HTTPException(
+                status_code=400,
+                detail="Only .pdf files are supported.",
+            )
+
+        content_bytes = await file.read(
+            maximum_bytes + 1
+        )
+
+    finally:
+        await file.close()
+
+    if len(content_bytes) > maximum_bytes:
+        raise HTTPException(
+            status_code=413,
+            detail="PDF file is too large.",
+        )
+
+    if not content_bytes:
+        raise HTTPException(
+            status_code=400,
+            detail="PDF file is empty.",
+        )
+
+    if not content_bytes.startswith(b"%PDF-"):
+        raise HTTPException(
+            status_code=400,
+            detail="Invalid PDF file.",
+        )
+
+    def process_pdf():
+        with TemporaryDirectory() as temp_dir:
+            file_path = Path(temp_dir) / "document.pdf"
+
+            file_path.write_bytes(content_bytes)
+
+            parser = DoclingParser()
+
+            source = parser.parse(
+                file_path=str(file_path),
+                save_to_kb=save_to_kb,
+            )
+
+            source.title = filename
+
+            return source
+
+    try:
+        source = await run_in_threadpool(process_pdf)
+
+        if save_to_kb:
+            await run_in_threadpool(store.save, source)
+
+        return {
+            "source_id": source.id,
+            "title": source.title,
+            "source_type": source.source_type,
+            "saved": save_to_kb,
+            "character_count": len(source.content),
+            "block_count": len(source.blocks),
+        }
+
+    except ValueError as error:
+        raise HTTPException(
+            status_code=400,
+            detail=str(error),
+        ) from error

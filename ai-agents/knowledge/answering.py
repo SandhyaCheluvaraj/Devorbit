@@ -41,19 +41,30 @@ def build_knowledge_context(
     for index, result in enumerate(results, start=1):
         chunk = result.chunk
 
+        page_info = ""
+
+        if chunk.page_numbers:
+            pages = ", ".join(
+                str(page) for page in chunk.page_numbers
+            )
+            page_info = f" | Pages: {pages}"
+
         context_parts.append(
-            f"[Source {index}: {chunk.source_title}]\n"
+            f"[Source {index}: {chunk.source_title}{page_info}]\n"
             f"{chunk.content}"
         )
 
-        sources.append(
-            {
-                "source_id": chunk.source_id,
-                "title": chunk.source_title,
-                "chunk_index": chunk.chunk_index,
-                "score": result.score,
-            }
-        )
+        source_info = {
+            "source_id": chunk.source_id,
+            "title": chunk.source_title,
+            "chunk_index": chunk.chunk_index,
+            "score": result.score,
+        }
+
+        if chunk.page_numbers:
+            source_info["page_numbers"] = chunk.page_numbers
+
+        sources.append(source_info)
 
     return KnowledgeContext(
         question=question,

@@ -4,7 +4,7 @@ from dataclasses import asdict
 from pathlib import Path
 
 from knowledge.models import KnowledgeSource, SourceType
-
+from knowledge.content_blocks import ContentBlock, BlockType
 
 class KnowledgeStore:
     def __init__(
@@ -55,6 +55,7 @@ class KnowledgeStore:
 
         self._write(records)
 
+    
     def list_sources(self) -> list[KnowledgeSource]:
         records = self._read()
 
@@ -71,6 +72,18 @@ class KnowledgeStore:
                     "save_to_kb",
                     False,
                 ),
+                blocks=[
+                    ContentBlock(
+                        type=BlockType(block["type"]),
+                        content=block["content"],
+                        language=block.get("language"),
+                        level=block.get("level"),
+                        page_numbers=block.get(
+                            "page_numbers", []
+                        ),
+                    )
+                    for block in record.get("blocks", [])
+                ],
             )
             for record in records
         ]

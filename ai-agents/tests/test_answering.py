@@ -76,3 +76,26 @@ def test_top_k_limits_sources():
     )
 
     assert len(result.sources) == 2
+
+def test_context_preserves_page_metadata():
+    chunk = KnowledgeChunk(
+        source_id="pdf-1",
+        source_title="Python Notes.pdf",
+        chunk_index=0,
+        content="Python supports inheritance.",
+        page_numbers=[6, 7],
+    )
+
+    result = build_knowledge_context(
+        question="What is inheritance?",
+        chunks=[chunk],
+    )
+
+    assert len(result.sources) == 1
+
+    assert result.sources[0]["page_numbers"] == [6, 7]
+
+    assert (
+        "[Source 1: Python Notes.pdf | Pages: 6, 7]"
+        in result.context
+    )

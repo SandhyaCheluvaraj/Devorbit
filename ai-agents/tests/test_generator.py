@@ -16,7 +16,7 @@ def make_context(
     )
 
 
-@patch("knowledge.generator.OpenAI")
+@patch("knowledge.generator.create_llm_client")
 def test_generate_answer(mock_openai):
     mock_client = MagicMock()
     mock_openai.return_value = mock_client
@@ -59,7 +59,7 @@ def test_generate_answer(mock_openai):
     mock_client.chat.completions.create.assert_called_once()
 
 
-@patch("knowledge.generator.OpenAI")
+@patch("knowledge.generator.create_llm_client")
 def test_no_context_skips_api_call(mock_openai):
     mock_client = MagicMock()
     mock_openai.return_value = mock_client
@@ -78,7 +78,7 @@ def test_no_context_skips_api_call(mock_openai):
     mock_client.chat.completions.create.assert_not_called()
 
 
-@patch("knowledge.generator.OpenAI")
+@patch("knowledge.generator.create_llm_client")
 def test_empty_llm_response(mock_openai):
     mock_client = MagicMock()
     mock_openai.return_value = mock_client

@@ -1,7 +1,8 @@
 
 from dataclasses import dataclass
 
-from openai import OpenAI
+from config import ProviderConfig
+from providers.client_factory import create_llm_client
 
 from knowledge.answering import KnowledgeContext
 
@@ -21,6 +22,11 @@ Rules:
    "I couldn't find that information in the provided sources."
 5. Use source references such as [Source 1] when answering.
 6. Keep explanations clear and beginner-friendly.
+7. When page numbers are available, include them in
+   citations, for example [Source 1, Page 6] or
+   [Source 1, Pages 6, 7].
+8. Never invent page numbers or source references.
+   Only cite sources provided in the knowledge context.
 """
 
 
@@ -35,9 +41,16 @@ class KnowledgeGenerator:
         self,
         api_key: str,
         model: str = "gpt-4.1-mini",
+        provider: str = "openai",
     ):
-        self.client = OpenAI(api_key=api_key)
-        self.model = model
+        config = ProviderConfig(
+            provider=provider,
+            model=model,
+            api_key=api_key,
+        )
+
+        self.client = create_llm_client(config)
+        self.model = config.model
 
     def generate(
         self,

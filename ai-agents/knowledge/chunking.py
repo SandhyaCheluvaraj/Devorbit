@@ -1,9 +1,9 @@
 
 import re
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 
 from knowledge.models import KnowledgeSource
-
+from knowledge.content_blocks import BlockType
 
 @dataclass
 class KnowledgeChunk:
@@ -11,7 +11,7 @@ class KnowledgeChunk:
     source_title: str
     chunk_index: int
     content: str
-
+    page_numbers: list[int] = field(default_factory=list)
 
 def split_fixed_size(
     text: str,
@@ -113,6 +113,80 @@ def split_into_units(text: str, chunk_size: int) -> list[str]:
 
     return units
 
+
+def chunk_structured_source(
+    source: KnowledgeSource,
+    chunk_size: int = 500,
+    overlap: int = 100,
+) -> list[KnowledgeChunk]:
+
+    chunks = []
+    current_units = []
+    current_length = 0
+    current_pages = set()
+
+    def save_chunk():
+        if not current_units:
+            return
+
+        chunks.append(
+            KnowledgeChunk(
+                source_id=source.id,
+                source_title=source.title,
+                chunk_index=len(chunks),
+                content="\n\n".join(current_units),
+                page_numbers=sorted(current_pages),
+            )
+        )
+
+    for block in source.blocks:
+
+        text = block.content.strip()
+
+        if not text:
+            continue
+
+        if block.type == BlockType.HEADING:
+            level = max(1, min(block.level or 2, 6))
+            text = f"{'#' * level} {text}"
+
+        elif block.type == BlockType.CODE:
+            text = f"```{block.language or ''}\n{text}\n```"
+
+        if block.type in (
+            BlockType.CODE,
+            BlockType.TABLE,
+        ):
+            units = [text]
+        else:
+            units = split_into_units(text, chunk_size)
+
+        for unit in units:
+
+            separator = 2 if current_units else 0
+
+            if (
+                current_units
+                and current_length + separator + len(unit)
+                > chunk_size
+            ):
+                save_chunk()
+
+                current_units = []
+                current_length = 0
+                current_pages = set()
+
+            if current_units:
+                current_length += 2
+
+            current_units.append(unit)
+            current_length += len(unit)
+            current_pages.update(block.page_numbers)
+
+    save_chunk()
+
+    return chunks
+
 def chunk_source(
     source: KnowledgeSource,
     chunk_size: int = 500,
@@ -127,6 +201,12 @@ def chunk_source(
             "overlap must be >= 0 and smaller than chunk_size."
         )
 
+    if source.blocks:
+        return chunk_structured_source(
+            source,
+            chunk_size=chunk_size,
+            overlap=overlap,
+        )
     text = source.content.strip()
 
     if not text:

@@ -7,3 +7,4 @@ requests
 beautifulsoup4
 httpx
 python-multipart
+docling==2.156.0

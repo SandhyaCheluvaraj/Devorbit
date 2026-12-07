@@ -19,7 +19,7 @@ def load_provider_config() -> ProviderConfig:
     model = os.getenv("AI_MODEL", "mock-model").strip()
     api_key = os.getenv("AI_API_KEY")
 
-    if provider not in {"mock", "openai"}:
+    if provider not in {"mock", "openai", "groq"}:
         raise ValueError(
             f"Unsupported AI provider: {provider}"
         )
@@ -27,9 +27,9 @@ def load_provider_config() -> ProviderConfig:
     if not model:
         raise ValueError("AI_MODEL cannot be empty")
 
-    if provider == "openai" and not api_key:
+    if provider in {"openai", "groq"} and not api_key:
         raise ValueError(
-            "AI_API_KEY is required for OpenAI"
+            f"AI_API_KEY is required for {provider}"
         )
 
     return ProviderConfig(

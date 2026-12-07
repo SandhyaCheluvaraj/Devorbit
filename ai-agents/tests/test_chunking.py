@@ -3,7 +3,7 @@ import pytest
 
 from knowledge.models import KnowledgeSource, SourceType
 from knowledge.chunking import chunk_source
-
+from knowledge.content_blocks import ContentBlock, BlockType
 
 def make_source(content: str) -> KnowledgeSource:
     return KnowledgeSource(
@@ -99,3 +99,62 @@ class Student(Person):
     )
 
     assert any(code in chunk.content for chunk in chunks)
+def test_structured_chunks_preserve_page_numbers():
+    source = KnowledgeSource(
+        title="Python Notes.pdf",
+        content="Python inheritance and classes",
+        source_type=SourceType.PDF,
+        blocks=[
+            ContentBlock(
+                type=BlockType.PARAGRAPH,
+                content="Python inheritance",
+                page_numbers=[2],
+            ),
+            ContentBlock(
+                type=BlockType.PARAGRAPH,
+                content="Python classes",
+                page_numbers=[3],
+            ),
+        ],
+    )
+
+    chunks = chunk_source(
+        source,
+        chunk_size=100,
+        overlap=0,
+    )
+
+    assert len(chunks) == 1
+    assert chunks[0].page_numbers == [2, 3]
+    assert chunks[0].source_id == source.id
+
+def test_structured_chunk_preserves_table():
+    table = (
+        "| Type | Example |\n"
+        "|------|---------|\n"
+        "| int  | 10      |\n"
+        "| str  | Hello   |"
+    )
+
+    source = KnowledgeSource(
+        title="Python Notes.pdf",
+        content=table,
+        source_type=SourceType.PDF,
+        blocks=[
+            ContentBlock(
+                type=BlockType.TABLE,
+                content=table,
+                page_numbers=[4],
+            ),
+        ],
+    )
+
+    chunks = chunk_source(
+        source,
+        chunk_size=30,
+        overlap=0,
+    )
+
+    assert len(chunks) == 1
+    assert chunks[0].content == table
+    assert chunks[0].page_numbers == [4]

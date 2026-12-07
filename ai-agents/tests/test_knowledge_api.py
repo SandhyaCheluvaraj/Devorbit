@@ -82,4 +82,4 @@ def test_unsupported_provider(mock_extract, monkeypatch):
     )
 
     assert response.status_code == 400
-    assert "Unsupported AI_PROVIDER" in response.json()["detail"]
+    assert "Unsupported AI provider" in response.json()["detail"]
