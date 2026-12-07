@@ -2,7 +2,10 @@
 from dataclasses import dataclass
 
 from knowledge.chunking import KnowledgeChunk
-from knowledge.retrieval import retrieve_chunks
+from knowledge.retrieval import (
+    retrieve_chunks,
+    RetrievalResult,
+)
 
 
 @dataclass
@@ -17,7 +20,7 @@ def build_knowledge_context(
     chunks: list[KnowledgeChunk],
     top_k: int = 3,
 ) -> KnowledgeContext:
-    """Retrieve relevant chunks and prepare grounded context."""
+    """Retrieve relevant chunks using keyword search."""
 
     if not question.strip():
         raise ValueError("Question cannot be empty.")
@@ -27,6 +30,21 @@ def build_knowledge_context(
         chunks=chunks,
         top_k=top_k,
     )
+
+    return build_context_from_results(
+        question=question,
+        results=results,
+    )
+
+
+def build_context_from_results(
+    question: str,
+    results: list[RetrievalResult],
+) -> KnowledgeContext:
+    """Build grounded context from retrieved chunks."""
+
+    if not question.strip():
+        raise ValueError("Question cannot be empty.")
 
     if not results:
         return KnowledgeContext(

@@ -28,7 +28,7 @@ def tokenize(text: str) -> list[str]:
 @dataclass
 class RetrievalResult:
     chunk: KnowledgeChunk
-    score: int
+    score: int | float
 
 
 def retrieve_chunks(

@@ -14,3 +14,9 @@ ai-agents/inspect_docling.py
 # Sample documents and generated content
 ai-agents/sample_data/*.pdf
 ai-agents/sample_data/extracted_notes.md
+ai-agents/data/qdrant/
+
+ai-agents/data/knowledge_sources.json
+ai-agents/check_*.py
+ai-agents/.env
+ai-agents/.venv/

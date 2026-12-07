@@ -37,3 +37,54 @@ def load_provider_config() -> ProviderConfig:
         model=model,
         api_key=api_key,
     )
+
+
+@dataclass(frozen=True)
+class RetrievalConfig:
+    retrieval_mode: str
+    embedding_model: str
+    qdrant_mode: str
+    qdrant_storage_path: str
+    qdrant_url: str
+    qdrant_collection: str
+    qdrant_api_key: str | None = None
+
+
+def load_retrieval_config() -> RetrievalConfig:
+    load_dotenv()
+
+    retrieval_mode = os.getenv(
+        "KNOWLEDGE_RETRIEVAL_MODE", "keyword"
+    ).strip().lower()
+
+    qdrant_mode = os.getenv(
+        "QDRANT_MODE", "local"
+    ).strip().lower()
+
+    if retrieval_mode not in {"keyword", "semantic"}:
+        raise ValueError(
+            f"Unsupported retrieval mode: {retrieval_mode}"
+        )
+
+    if qdrant_mode not in {"local", "server"}:
+        raise ValueError(
+            f"Unsupported Qdrant mode: {qdrant_mode}"
+        )
+
+    return RetrievalConfig(
+        retrieval_mode=retrieval_mode,
+        embedding_model=os.getenv(
+            "EMBEDDING_MODEL", "all-MiniLM-L6-v2"
+        ),
+        qdrant_mode=qdrant_mode,
+        qdrant_storage_path=os.getenv(
+            "QDRANT_STORAGE_PATH", "data/qdrant"
+        ),
+        qdrant_url=os.getenv(
+            "QDRANT_URL", "http://localhost:6333"
+        ),
+        qdrant_collection=os.getenv(
+            "QDRANT_COLLECTION", "knowledge_chunks"
+        ),
+        qdrant_api_key=os.getenv("QDRANT_API_KEY"),
+    )

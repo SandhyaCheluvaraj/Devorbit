@@ -25,6 +25,12 @@ from knowledge.service import KnowledgeAgent
 from knowledge.store import KnowledgeStore
 from knowledge.webpage import extract_webpage
 
+from config import load_retrieval_config
+
+from knowledge.runtime import (
+    get_vector_store,
+    index_saved_source,
+)
 
 load_dotenv()
 
@@ -35,6 +41,9 @@ router = APIRouter(
 
 store = KnowledgeStore()
 
+def save_knowledge_source(source: KnowledgeSource):
+    index_saved_source(source)
+    store.save(source)
 
 # -----------------------------------------
 # Request Models
@@ -144,7 +153,7 @@ def ask_webpage(
         )
 
         if request.save_to_kb:
-            store.save(source)
+            save_knowledge_source(source)
 
         return format_answer(
             result=result,
@@ -181,13 +190,12 @@ def list_saved_sources():
 # 3. Ask from a Saved Knowledge Source
 # -----------------------------------------
 
+
 @router.post("/sources/ask")
 def ask_saved_source(
     request: SavedQuestionRequest,
 ):
-    source = store.get(
-        request.source_id,
-    )
+    source = store.get(request.source_id)
 
     if source is None:
         raise HTTPException(
@@ -197,15 +205,34 @@ def ask_saved_source(
 
     try:
         generator = get_generator()
+        config = load_retrieval_config()
 
-        agent = KnowledgeAgent(
-            generator=generator,
-        )
+        if config.retrieval_mode == "semantic":
 
-        result = agent.ask(
-            question=request.question,
-            sources=[source],
-        )
+            with get_vector_store() as vector_store:
+
+                agent = KnowledgeAgent(
+                    generator=generator,
+                    vector_store=vector_store,
+                )
+
+                result = agent.ask_semantic(
+                    question=request.question,
+                    source_id=source.id,
+                    top_k=5,
+                    score_threshold=0.3,
+                )
+
+        else:
+
+            agent = KnowledgeAgent(
+                generator=generator,
+            )
+
+            result = agent.ask(
+                question=request.question,
+                sources=[source],
+            )
 
         return format_answer(
             result=result,
@@ -279,8 +306,10 @@ async def upload_note(
     )
 
     if save_to_kb:
-        store.save(source)
-
+        await run_in_threadpool(
+            save_knowledge_source,
+            source,
+        )
     return {
         "source_id": source.id,
         "title": source.title,
@@ -355,7 +384,10 @@ async def upload_pdf(
         source = await run_in_threadpool(process_pdf)
 
         if save_to_kb:
-            await run_in_threadpool(store.save, source)
+            await run_in_threadpool(
+                save_knowledge_source,
+                source,
+            )
 
         return {
             "source_id": source.id,
