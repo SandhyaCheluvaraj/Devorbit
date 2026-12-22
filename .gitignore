@@ -20,3 +20,10 @@ ai-agents/data/knowledge_sources.json
 ai-agents/check_*.py
 ai-agents/.env
 ai-agents/.venv/
+# Local standalone applications
+/Prediction-Playground/
+/ai-notes-app/
+datasets/
+# Frontend backup archives
+/frontend/DevOrbit-Midnight-Orbit.zip
+/frontend/components.zip
