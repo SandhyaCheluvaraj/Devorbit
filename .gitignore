@@ -27,3 +27,11 @@ datasets/
 # Frontend backup archives
 /frontend/DevOrbit-Midnight-Orbit.zip
 /frontend/components.zip
+
+# StatForge local runtime files
+/statforge/.env
+/statforge/.venv/
+/statforge/data/
+/statforge/uploads/
+/statforge/reports/
+/statforge/logs/
