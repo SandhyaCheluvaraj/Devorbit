@@ -138,3 +138,25 @@ class QdrantVectorStore:
             )
 
         return retrieved_chunks
+
+    def delete_source(self, source_id: str) -> None:
+
+        if not source_id.strip():
+            raise ValueError("Source ID cannot be empty.")
+
+        self.client.delete(
+            collection_name=self.collection_name,
+            points_selector=models.FilterSelector(
+                filter=models.Filter(
+                    must=[
+                        models.FieldCondition(
+                            key="source_id",
+                            match=models.MatchValue(
+                                value=source_id,
+                            ),
+                        )
+                    ]
+                )
+            ),
+            wait=True,
+        )

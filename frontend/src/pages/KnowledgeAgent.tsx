@@ -220,7 +220,7 @@ export default function KnowledgeAgent() {
               disabled={
                 asking || !selectedSourceId || !question.trim()
               }
-              className="inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+              className="inline-flex items-center gap-2 rounded-xl champagne-gloss px-5 py-3 text-sm font-semibold text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
             >
               {asking ? (
                 <LoaderCircle className="h-4 w-4 animate-spin" />

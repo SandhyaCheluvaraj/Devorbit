@@ -10,13 +10,7 @@
   padding: 36px;
   border: 1px solid var(--glass-border);
   border-radius: var(--ui-radius-xl);
-  background:
-    linear-gradient(
-      120deg,
-      rgba(0, 214, 176, 0.10),
-      rgba(16, 37, 34, 0.72) 55%,
-      rgba(11, 23, 21, 0.85)
-    );
+  background: var(--glass-blue);
   backdrop-filter: blur(var(--glass-blur));
   box-shadow: var(--shadow-glass);
 }
@@ -29,7 +23,7 @@
   width: 280px;
   height: 280px;
   border-radius: 50%;
-  background: var(--color-primary-glow);
+  background: var(--color-blue-glow);
   filter: blur(70px);
   pointer-events: none;
 }
@@ -71,13 +65,13 @@
     grid-template-columns: 1fr;
   }
 }
-/* Amber accent treatment */
+/* Champagne accent treatment */
 .dashboard__eyebrow {
   color: var(--color-accent);
 }
 
 .dashboard__welcome {
-  border-color: rgba(242, 166, 90, 0.14);
+  border-color: rgba(214, 194, 164, 0.14);
 }
 
 .dashboard__welcome::before {

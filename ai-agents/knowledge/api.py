@@ -4,11 +4,10 @@ from config import load_provider_config
 from dotenv import load_dotenv
 from pathlib import Path
 from tempfile import TemporaryDirectory
-
+from argon2 import PasswordHasher
+from argon2.exceptions import VerificationError
 from starlette.concurrency import run_in_threadpool
-
 from knowledge.parsers.docling_parser import DoclingParser
-
 from fastapi import (
     APIRouter,
     File,
@@ -30,10 +29,12 @@ from config import load_retrieval_config
 from knowledge.runtime import (
     get_vector_store,
     index_saved_source,
+    delete_indexed_source,
 )
+import logging
 
 load_dotenv()
-
+logger = logging.getLogger(__name__)
 router = APIRouter(
     prefix="/api/knowledge",
     tags=["knowledge"],
@@ -59,7 +60,11 @@ class SavedQuestionRequest(BaseModel):
     source_id: str
     question: str = Field(min_length=1)
 
-
+class DeleteSourceRequest(BaseModel):
+    password: str = Field(
+        min_length=1,
+        max_length=256,
+    )
 # -----------------------------------------
 # Mock Generator
 # -----------------------------------------
@@ -403,3 +408,71 @@ async def upload_pdf(
             status_code=400,
             detail=str(error),
         ) from error
+
+# -----------------------------------------
+# 6. Delete Saved Knowledge Source
+# -----------------------------------------
+
+@router.delete("/sources/{source_id}")
+def delete_source(
+    source_id: str,
+    request: DeleteSourceRequest,
+):
+    password_hash = os.getenv(
+        "KNOWLEDGE_ADMIN_PASSWORD_HASH"
+    )
+
+    if not password_hash:
+        raise HTTPException(
+            status_code=503,
+            detail="Admin password is not configured.",
+        )
+
+    try:
+        PasswordHasher().verify(
+            password_hash,
+            request.password,
+        )
+
+    except VerificationError:
+        raise HTTPException(
+            status_code=403,
+            detail="Invalid admin password.",
+        )
+
+    source = store.get(source_id)
+
+    if source is None:
+        raise HTTPException(
+            status_code=404,
+            detail="Knowledge source not found.",
+        )
+
+    try:
+        # Step 1: Delete associated vector chunks.
+        delete_indexed_source(source_id)
+
+        # Step 2: Delete source from JSON storage.
+        deleted = store.delete(source_id)
+
+        if not deleted:
+            raise RuntimeError(
+                "Knowledge source deletion failed."
+            )
+
+    except Exception as error:
+        logger.exception(
+            "Failed to delete knowledge source: %s",
+            source_id,
+        )
+
+        raise HTTPException(
+            status_code=500,
+            detail="Failed to delete knowledge source.",
+        ) from error
+
+    return {
+        "message": "Knowledge source deleted successfully.",
+        "source_id": source_id,
+        "deleted": True,
+    }

@@ -88,3 +88,22 @@ def load_retrieval_config() -> RetrievalConfig:
         ),
         qdrant_api_key=os.getenv("QDRANT_API_KEY"),
     )
+
+@dataclass(frozen=True)
+class SecurityConfig:
+    kb_delete_password: str
+
+
+def load_security_config() -> SecurityConfig:
+    load_dotenv()
+
+    password = os.getenv("KB_DELETE_PASSWORD")
+
+    if not password or not password.strip():
+        raise ValueError(
+            "KB_DELETE_PASSWORD must be configured"
+        )
+
+    return SecurityConfig(
+        kb_delete_password=password,
+    )

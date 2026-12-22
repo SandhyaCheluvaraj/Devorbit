@@ -152,7 +152,7 @@ export default function DocumentUpload({
         type="button"
         onClick={handleUpload}
         disabled={!file || uploading}
-        className="mt-4 inline-flex items-center gap-2 rounded-xl bg-[var(--primary)] px-5 py-3 text-sm font-semibold text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
+        className="mt-4 inline-flex items-center gap-2 rounded-xl champagne-gloss px-5 py-3 text-sm font-semibold text-black transition-opacity hover:opacity-90 disabled:cursor-not-allowed disabled:opacity-50"
       >
         {uploading ? (
           <LoaderCircle className="h-4 w-4 animate-spin" />

@@ -1,0 +1,100 @@
+import {
+  LayoutDashboard,
+  Sparkles,
+  Layers,
+  Bot,
+  FlaskConical,
+  Database,
+  Activity,
+  ShieldCheck,
+  ChartNoAxesCombined,
+  NotebookPen,
+  Brain,
+  FileSearch,
+  ChartLine,
+  Workflow,
+  Search,
+  Network,
+  Plug,
+  Library,
+  Server,
+  History,
+  ClipboardCheck,
+  Users,
+  Settings,
+  Cpu,
+  DollarSign,
+} from "lucide-react";
+
+export const navigation = [
+  {
+    title: "Dashboard",
+    icon: LayoutDashboard,
+    path: "/dashboard",
+  },
+  {
+    title: "AI Assistant",
+    icon: Sparkles,
+    path: "/assistant",
+  },
+  {
+    title: "Applications",
+    icon: Layers,
+    children: [
+      { title: "Prediction", icon: ChartNoAxesCombined, path: "/prediction" },
+      { title: "LIMS", icon: FlaskConical, path: "/lims" },
+      { title: "AI Notes", icon: NotebookPen, path: "/notes" },
+    ],
+  },
+  {
+    title: "AI Agents",
+    icon: Bot,
+    children: [
+      { title: "Knowledge Agent", icon: Brain, path: "/agents/knowledge" },
+      { title: "SQL Agent", icon: Database, path: "/agents/sql" },
+      { title: "Document Agent", icon: FileSearch, path: "/agents/document" },
+      { title: "Data Analysis Agent", icon: ChartLine, path: "/agents/analysis" },
+      { title: "Multi-Agent Workflows", icon: Workflow, path: "/agents/workflows" },
+    ],
+  },
+  {
+    title: "AI Lab",
+    icon: FlaskConical,
+    children: [
+      { title: "LLM Playground", icon: Cpu, path: "/lab/llm" },
+      { title: "RAG Playground", icon: Search, path: "/lab/rag" },
+      { title: "Prompt Studio", icon: Library, path: "/lab/prompts" },
+      { title: "Agent Builder", icon: Workflow, path: "/lab/builder" },
+    ],
+  },
+  {
+    title: "Resources",
+    icon: Database,
+    children: [
+      { title: "Knowledge Base", icon: Library, path: "/resources/knowledge" },
+      { title: "Vector Store", icon: Network, path: "/resources/vectors" },
+      { title: "MCP Registry", icon: Plug, path: "/resources/mcp" },
+      { title: "Model Providers", icon: Cpu, path: "/resources/models" },
+    ],
+  },
+  {
+    title: "Monitoring",
+    icon: Activity,
+    children: [
+      { title: "Execution Traces", icon: Activity, path: "/monitoring/traces" },
+      { title: "Evaluation", icon: ClipboardCheck, path: "/monitoring/evaluation" },
+      { title: "Memory & Sessions", icon: History, path: "/monitoring/sessions" },
+      { title: "Jobs & Queues", icon: Server, path: "/monitoring/jobs" },
+      { title: "Usage & Costs", icon: DollarSign, path: "/monitoring/usage" },
+    ],
+  },
+  {
+    title: "Administration",
+    icon: ShieldCheck,
+    children: [
+      { title: "Users & Roles", icon: Users, path: "/admin/users" },
+      { title: "Guardrails", icon: ShieldCheck, path: "/admin/guardrails" },
+      { title: "Settings", icon: Settings, path: "/admin/settings" },
+    ],
+  },
+];

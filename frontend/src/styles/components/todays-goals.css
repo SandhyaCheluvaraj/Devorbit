@@ -49,11 +49,7 @@
 .todays-goals__progress div {
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    var(--color-primary),
-    var(--color-accent)
-  );
+  background: var(--champagne-gloss);
   transition: width 0.3s ease;
 }
 
@@ -82,7 +78,7 @@
 }
 
 .todays-goals__item:hover {
-  background: rgba(0, 214, 176, 0.04);
+  background: rgba(214, 194, 164, 0.04);
 }
 
 .todays-goals__check {
@@ -100,8 +96,8 @@
 
 .todays-goals__item--completed .todays-goals__check {
   border-color: var(--color-accent);
-  background: var(--color-accent);
-  color: #080F0E;
+  background: var(--champagne-gloss);
+  color: var(--color-background);
   box-shadow: var(--shadow-accent-glow);
 }
 

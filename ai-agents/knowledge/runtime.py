@@ -16,7 +16,7 @@ from knowledge.vector_store.qdrant_store import (
 )
 from knowledge.indexing import KnowledgeIndexer
 from knowledge.models import KnowledgeSource
-
+from qdrant_client import models
 
 _runtime_lock = RLock()
 
@@ -67,3 +67,44 @@ def index_saved_source(source: KnowledgeSource) -> int:
     with get_vector_store() as vector_store:
         indexer = KnowledgeIndexer(vector_store)
         return indexer.index_source(source)
+def delete_indexed_source(source_id: str) -> None:
+
+    if not source_id.strip():
+        raise ValueError("Source ID cannot be empty.")
+
+    config = load_retrieval_config()
+
+    with _runtime_lock:
+
+        client = create_qdrant_client(
+            mode=config.qdrant_mode,
+            storage_path=config.qdrant_storage_path,
+            url=config.qdrant_url,
+            api_key=config.qdrant_api_key,
+        )
+
+        try:
+            if not client.collection_exists(
+                config.qdrant_collection
+            ):
+                return
+
+            client.delete(
+                collection_name=config.qdrant_collection,
+                points_selector=models.FilterSelector(
+                    filter=models.Filter(
+                        must=[
+                            models.FieldCondition(
+                                key="source_id",
+                                match=models.MatchValue(
+                                    value=source_id,
+                                ),
+                            )
+                        ]
+                    )
+                ),
+                wait=True,
+            )
+
+        finally:
+            client.close()

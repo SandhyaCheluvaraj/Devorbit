@@ -57,7 +57,7 @@
 }
 
 .continue-learning__card:hover {
-  border-color: rgba(0, 214, 176, 0.25);
+  border-color: rgba(214, 194, 164, 0.25);
   transform: translateY(-2px);
 }
 
@@ -127,11 +127,7 @@
   width: 0%;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(
-    90deg,
-    var(--color-primary),
-    var(--color-accent)
-  );
+  background: var(--champagne-gloss);
 }
 @media (max-width: 640px) {
   .continue-learning__card {

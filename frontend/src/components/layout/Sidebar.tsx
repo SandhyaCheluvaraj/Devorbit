@@ -1,99 +1,130 @@
+import { useState } from "react";
+import { NavLink, useLocation } from "react-router-dom";
+import { ChevronDown, Orbit } from "lucide-react";
+import { navigation } from "../../config/navigation";
 
-import { useState } from "react"
-import { NavLink } from "react-router-dom"
-import {
-  Home,
-  BookOpen,
-  Code2,
-  BrainCircuit,
-  FolderKanban,
-  ChevronLeft,
-  ChevronRight,
-  Sparkles,
-  Bot,
-  BookOpenText,
-} from "lucide-react"
+export default function Sidebar() {
+  const { pathname } = useLocation();
 
-import "@/styles/components/sidebar.css"
+  const [expanded, setExpanded] = useState<string[]>(() =>
+    navigation
+      .filter((item) =>
+        item.children?.some((child) => child.path === pathname)
+      )
+      .map((item) => item.title)
+  );
 
-const navigationItems = [
-  { label: "Home", icon: Home, path: "/" },
-  { label: "Learn", icon: BookOpen, path: "/learn" },
-  { label: "Workbench", icon: Code2, path: "/workbench" },
-  { label: "AI Lab", icon: BrainCircuit, path: "/ai-lab" },
-  { label: "General Agent", icon: Bot, path: "/ai-lab/general" },
-  {
-    label: "Knowledge Agent",
-    icon: BookOpenText,
-    path: "/ai-lab/knowledge",
-  },
-  { label: "Projects", icon: FolderKanban, path: "/projects" },
-]
+  const toggle = (title: string) => {
+    setExpanded((prev) =>
+      prev.includes(title)
+        ? prev.filter((item) => item !== title)
+        : [...prev, title]
+    );
+  };
 
-function Sidebar() {
-  const [collapsed, setCollapsed] = useState(false)
+  const linkClass = ({ isActive }: { isActive: boolean }) =>
+    `flex items-center gap-3 rounded-lg px-3 py-2.5
+     text-sm transition-colors ${
+       isActive
+         ? "bg-[#093E78] text-[#D6C2A4]"
+         : "text-zinc-400 hover:bg-white/5 hover:text-white"
+     }`;
 
   return (
-    <aside
-      className={`sidebar ${
-        collapsed ? "sidebar--collapsed" : ""
-      }`}
-    >
-      <div className="sidebar__header">
-        <div className="sidebar__logo">
-          <Sparkles size={21} />
-        </div>
+    <aside className="flex h-dvh w-72 shrink-0 flex-col
+                      border-r border-white/10 bg-[#0B0B0C]">
 
-        {!collapsed && (
-          <span className="sidebar__brand">DevOrbit</span>
-        )}
+      {/* Brand */}
+      <div className="flex items-center gap-3 px-5 py-6">
+        <Orbit className="h-9 w-9 text-[#D6C2A4]" />
+
+        <div>
+          <h1 className="text-lg font-semibold text-white">
+            TwilightForge
+          </h1>
+          <p className="text-xs text-zinc-500">
+            Enterprise AI Workspace
+          </p>
+        </div>
       </div>
 
-      <nav className="sidebar__nav">
-        {!collapsed && (
-          <p className="sidebar__section-label">
-            Workspace
-          </p>
-        )}
+      {/* Navigation */}
+      <nav className="flex-1 space-y-1 overflow-y-auto px-3 py-2">
+        {navigation.map((item) => {
+          const Icon = item.icon;
+          const isExpanded = expanded.includes(item.title);
 
-        {navigationItems.map((item) => {
-          const Icon = item.icon
+          if (!item.children && item.path) {
+            return (
+              <NavLink
+                key={item.title}
+                to={item.path}
+                className={linkClass}
+              >
+                <Icon size={18} />
+                {item.title}
+              </NavLink>
+            );
+          }
 
           return (
-            <NavLink
-              key={item.path}
-              to={item.path}
-              end={item.path === "/"}
-              title={collapsed ? item.label : undefined}
-              className={({ isActive }) =>
-                `sidebar__item ${
-                  isActive ? "sidebar__item--active" : ""
-                }`
-              }
-            >
-              <Icon size={20} />
-              {!collapsed && <span>{item.label}</span>}
-            </NavLink>
-          )
+            <div key={item.title}>
+              <button
+                type="button"
+                onClick={() => toggle(item.title)}
+                aria-expanded={isExpanded}
+                className="flex w-full items-center gap-3
+                           rounded-lg px-3 py-3 text-sm
+                           text-zinc-400 hover:bg-white/5
+                           hover:text-white"
+              >
+                <Icon size={18} />
+
+                <span className="flex-1 text-left">
+                  {item.title}
+                </span>
+
+                <ChevronDown
+                  size={15}
+                  className={`transition-transform ${
+                    isExpanded ? "rotate-180" : ""
+                  }`}
+                />
+              </button>
+
+              {isExpanded && (
+                <div className="ml-5 space-y-1 border-l
+                                border-white/10 pl-3">
+                  {item.children?.map((child) => {
+                    const ChildIcon = child.icon;
+
+                    return (
+                      <NavLink
+                        key={child.path}
+                        to={child.path}
+                        className={linkClass}
+                      >
+                        <ChildIcon size={16} />
+                        {child.title}
+                      </NavLink>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          );
         })}
       </nav>
 
-      <div className="sidebar__footer">
-        <button
-          onClick={() => setCollapsed(!collapsed)}
-          className="sidebar__collapse"
-        >
-          {collapsed ? (
-            <ChevronRight size={20} />
-          ) : (
-            <ChevronLeft size={20} />
-          )}
-
-          {!collapsed && <span>Collapse sidebar</span>}
-        </button>
+      {/* Footer */}
+      <div className="border-t border-white/10 p-4">
+        <p className="text-sm text-[#D6C2A4]">
+          Workspace Admin
+        </p>
+        <p className="mt-1 text-xs text-zinc-500">
+          Local Development
+        </p>
       </div>
     </aside>
-  )
+  );
 }
-
-export default Sidebar

@@ -1,54 +1,87 @@
+import {
+  BrowserRouter,
+  Routes,
+  Route,
+  Navigate,
+} from "react-router-dom";
 
-import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom"
+import type { ComponentType } from "react";
 
-import Sidebar from "./components/layout/Sidebar"
-import Topbar from "./components/layout/Topbar"
+import AppLayout from "./components/layout/AppLayout";
+import { navigation } from "./config/navigation";
 
-import Dashboard from "./pages/Dashboard"
-import Learn from "@/pages/Learn"
-import Workbench from "@/pages/Workbench"
-import AILab from "@/pages/AILab"
-import Projects from "@/pages/Projects"
-import GeneralAgent from "./pages/GeneralAgent"
-import KnowledgeAgent from "@/pages/KnowledgeAgent";
+// Existing pages
+import Dashboard from "./pages/Dashboard";
+import GeneralAgent from "./pages/GeneralAgent";
+import KnowledgeAgent from "./pages/KnowledgeAgent";
+import AILab from "./pages/AILab";
+import Learn from "./pages/Learn";
+import Projects from "./pages/Projects";
+import Workbench from "./pages/Workbench";
 
+const existingPages: Record<string, ComponentType> = {
+  "/dashboard": Dashboard,
+  "/assistant": GeneralAgent,
+  "/agents/knowledge": KnowledgeAgent,
+  "/lab/llm": AILab,
+  "/learn": Learn,
+  "/projects": Projects,
+  "/workbench": Workbench,
+};
 
-function App() {
+function Placeholder({ title }: { title: string }) {
   return (
-    <BrowserRouter>
-      <div className="relative flex h-dvh overflow-hidden bg-[var(--color-background)] text-[var(--color-text-primary)]">
-        {/* Ambient background lighting */}
-        <div
-          className="pointer-events-none absolute -left-40 -top-40 size-[500px] rounded-full blur-[130px]"
-          style={{ background: "var(--color-primary-glow)" }}
-        />
-
-        <div
-          className="pointer-events-none absolute -bottom-60 right-0 size-[600px] rounded-full blur-[150px]"
-          style={{ background: "var(--color-primary-soft)" }}
-        />
-
-        <Sidebar />
-
-        <div className="relative z-10 flex min-w-0 flex-1 flex-col">
-          <Topbar />
-
-          <main className="min-h-0 flex-1 overflow-y-auto p-8">
-            <Routes>
-              <Route path="/" element={<Dashboard />} />
-              <Route path="/learn" element={<Learn />} />
-              <Route path="/workbench" element={<Workbench />} />
-              <Route path="/ai-lab" element={<AILab />} />
-              <Route path="/projects" element={<Projects />} />
-              <Route path="*" element={<Navigate to="/" replace />} />
-              <Route path="/ai-lab/general" element={<GeneralAgent />}/>
-              <Route path="/ai-lab/knowledge" element={<KnowledgeAgent />}/>
-            </Routes>
-          </main>
-        </div>
-      </div>
-    </BrowserRouter>
-  )
+    <div>
+      <h1 className="text-2xl font-semibold">{title}</h1>
+      <p className="mt-2 text-zinc-400">
+        Module under development.
+      </p>
+    </div>
+  );
 }
 
-export default App
+const pages = navigation.flatMap(
+  (item) => item.children ?? [item]
+);
+
+export default function App() {
+  return (
+    <BrowserRouter>
+      <Routes>
+        <Route element={<AppLayout />}>
+          <Route
+            index
+            element={<Navigate to="/dashboard" replace />}
+          />
+
+          {pages.map((page) => {
+            if (!page.path) return null;
+
+            const Component = existingPages[page.path];
+
+            return (
+              <Route
+                key={page.path}
+                path={page.path}
+                element={
+                  Component
+                    ? <Component />
+                    : <Placeholder title={page.title} />
+                }
+              />
+            );
+          })}
+
+          <Route path="/learn" element={<Learn />} />
+          <Route path="/projects" element={<Projects />} />
+          <Route path="/workbench" element={<Workbench />} />
+
+          <Route
+            path="*"
+            element={<Navigate to="/dashboard" replace />}
+          />
+        </Route>
+      </Routes>
+    </BrowserRouter>
+  );
+}

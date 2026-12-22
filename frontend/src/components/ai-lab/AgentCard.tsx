@@ -9,7 +9,7 @@ type AgentCardProps = {
   icon: ReactNode
   tags: string[]
   to: string
-  accent?: "teal" | "orange"
+  accent?: "champagne" | "blue"
 }
 
 export default function AgentCard({
@@ -18,27 +18,27 @@ export default function AgentCard({
   icon,
   tags,
   to,
-  accent = "teal",
+  accent = "champagne",
 }: AgentCardProps) {
-  const isOrange = accent === "orange"
+  const isBlue = accent === "blue"
 
   return (
     <Link
       to={to}
-      className="group flex min-h-64 flex-col justify-between
+      className={`group flex min-h-64 flex-col justify-between
         rounded-2xl border border-white/10
-        bg-[var(--glass-background)]
+        ${isBlue ? "bg-[image:var(--glass-blue)]" : "bg-[var(--glass-background)]"}
         p-6 backdrop-blur-xl
         transition-all duration-300
-        hover:-translate-y-1 hover:border-white/20"
+        hover:-translate-y-1 hover:border-white/20`}
     >
       <div>
         <div
           className={`mb-5 flex size-12 items-center justify-center
             rounded-xl ${
-              isOrange
-                ? "bg-orange-400/10 text-orange-300"
-                : "bg-emerald-400/10 text-emerald-300"
+              isBlue
+                ? "bg-[var(--color-blue-soft)] text-[var(--color-primary)]"
+                : "bg-[var(--color-primary-soft)] text-[var(--color-primary)]"
             }`}
         >
           {icon}
@@ -66,7 +66,7 @@ export default function AgentCard({
 
       <div
         className={`mt-6 flex items-center gap-2 text-sm font-medium ${
-          isOrange ? "text-orange-300" : "text-emerald-300"
+          "text-[var(--color-primary)]"
         }`}
       >
         Open workspace

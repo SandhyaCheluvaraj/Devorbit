@@ -35,7 +35,7 @@
   --color-border: var(--border);
   --color-destructive: var(--destructive);
   --color-accent-foreground: var(--accent-foreground);
-  --color-accent: var(--accent);
+  --color-accent: var(--orbit-champagne);
   --color-muted-foreground: var(--muted-foreground);
   --color-muted: var(--muted);
   --color-secondary-foreground: var(--secondary-foreground);
@@ -64,7 +64,7 @@
   color-scheme: dark;
 
   /* Backgrounds and surfaces */
-  --background: var(--color-background);
+  --background: var(--orbit-black);
   --foreground: var(--color-text-primary);
 
   --card: var(--color-surface);
@@ -74,7 +74,7 @@
   --popover-foreground: var(--color-text-primary);
 
   /* Brand */
-  --primary: var(--color-primary);
+  --primary: var(--orbit-champagne);
   --primary-foreground: var(--color-background);
 
   --secondary: var(--color-surface-raised);
@@ -133,3 +133,12 @@
     @apply font-sans;
   }
 }
+
+/* Shared metallic finish for primary actions. */
+.champagne-gloss {
+  background: var(--champagne-gloss);
+  color: var(--color-background);
+  box-shadow: var(--champagne-shadow);
+  border-color: #F4E3C5;
+}
+.champagne-gloss:not(:disabled):hover { filter: brightness(1.08); }

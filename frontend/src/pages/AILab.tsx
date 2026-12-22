@@ -42,7 +42,7 @@ export default function AILab() {
           icon={<BookOpen size={24} />}
           tags={["Documents", "Web URLs", "RAG"]}
           to="/ai-lab/knowledge"
-          accent="orange"
+          accent="blue"
         />
       </section>
     </div>

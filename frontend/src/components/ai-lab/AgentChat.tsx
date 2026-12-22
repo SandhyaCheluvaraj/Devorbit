@@ -153,7 +153,7 @@ export default function AgentChat({ onActivityChange }: AgentChatProps) {
         <button
         type="submit"
         disabled={!input.trim() || isLoading}
-        className="flex items-center justify-center rounded-xl bg-[var(--color-primary)] px-4 py-3 text-black transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
+        className="flex items-center justify-center rounded-xl champagne-gloss px-4 py-3 text-black transition-opacity disabled:cursor-not-allowed disabled:opacity-50"
         >
         {isLoading ? (
             <span className="text-xs">...</span>
