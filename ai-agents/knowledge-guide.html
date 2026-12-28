@@ -1,0 +1,160 @@
+﻿<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Knowledge Agent · DevOrbit RAG guide</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f6f6f1;color:#203443;font:16px/1.65 "Segoe UI",sans-serif}
+main{max-width:960px;margin:auto;padding:3vw}header,section{padding:clamp(22px,5vw,52px);border-radius:22px}
+header{background:radial-gradient(circle at 95% 0,#236862,transparent 55%),#102e3b;color:white}
+header p{max-width:580px;color:#d5e9e7;font-size:18px}small{font-size:12px;font-weight:700;letter-spacing:2px;color:#09695e;text-transform:uppercase}
+header small{color:#99ead3}h1,h2{font:normal clamp(36px,6vw,66px)/1.1 Georgia,serif;margin:16px 0;letter-spacing:-.03em}
+h2{font-size:clamp(29px,4vw,40px)}h3{margin:24px 0 6px;font-size:19px}p{margin:8px 0 16px}
+nav{display:flex;flex-wrap:wrap;gap:6px 20px;padding:20px 6px}a{color:#09695e;font-weight:600;text-underline-offset:4px}
+section{background:white;border:1px solid #dde4de;margin-bottom:18px}aside,article{padding:18px 22px;border-radius:12px;background:#e8f6f1;margin:16px 0}
+aside{border-left:4px solid #14927d}article{background:#fff5df}li{padding:4px 0 4px 5px}li::marker{color:#087365;font-weight:bold}
+code,pre{font:14px/1.6 Consolas,monospace;overflow-wrap:anywhere}code{background:#edf1f3;padding:2px 4px;border-radius:4px}
+pre{white-space:pre-wrap;background:#132e3a;color:#dffaf2;padding:18px;border-radius:12px}
+table{border-collapse:collapse;width:100%;font-size:15px}td,th{text-align:left;padding:11px 8px;vertical-align:top;border-bottom:1px solid #dae4e3;overflow-wrap:anywhere}th{background:#eff5f4}td:first-child{font-weight:600;width:30%}
+.flow{display:flex;align-items:center;gap:9px;flex-wrap:wrap;color:#087365;font-weight:600}.flow span{background:#e8f6f1;padding:7px 12px;border-radius:9px}
+@media(max-width:550px){table,tbody,tr,td{display:block}thead{display:none}td:first-child{width:auto;border:0;padding-bottom:0;color:#09695e}ol,ul{padding-left:20px}}
+@media print{body{background:white;font-size:10pt}main,header,section{padding:0}section{border:0;break-before:page}section:first-of-type{break-before:auto}header,header p,header small,pre{background:white;color:#122e38}h1{font-size:32pt}h2{font-size:22pt}nav{display:none}tr,aside,article,pre{break-inside:avoid}h2,h3{break-after:avoid}pre{border:1px solid #ccc;font-size:9pt}}
+</style>
+<main id="top">
+<header><small>DevOrbit &nbsp; / &nbsp; Knowledge Agent</small>
+<h1>Ask your documents.</h1>
+<p>Find a detail in a PDF, revisit your notes or question a webpage. Learn how to check the answer against the original text.</p></header>
+<nav aria-label="Guide sections"><a href="#start">First question</a><a href="#sources">Sources</a><a href="#answers">Check an answer</a><a href="#rag">How RAG works</a><a href="#setup">Setup</a><a href="#api">API</a><a href="#help">Troubleshooting</a></nav>
+<section id="start"><small>01 &nbsp; / &nbsp; Quick start</small>
+<h2>Try a question you can verify</h2>
+<p>Open <strong>Knowledge Agent</strong> at <code>/agents/knowledge</code> in the running app. If you are setting it up locally, start with <a href="#setup">Setup</a>.</p>
+<ol>
+<li>Copy the two lines below into a plain text file called <strong>workshop.txt</strong>. Save it as UTF-8.
+<article>The robotics workshop starts at 10 AM in Room Cedar.<br>Bring a laptop and a charging cable.</article></li>
+<li>Under <strong>Upload Document</strong>, choose <strong>Click to select a document</strong>, select the file and press <strong>Upload Document</strong>.</li>
+<li>Wait for the success message. The app selects the new file in <strong>Your Knowledge Base</strong>. Check that <strong>workshop.txt</strong> is highlighted.</li>
+<li>Under <strong>Ask your Knowledge Agent</strong>, enter <strong>“Where is the robotics workshop?”</strong> and press <strong>Ask Question</strong>.</li>
+</ol>
+<aside><strong>Look for Room Cedar.</strong> With a language model configured, you may get a short sentence. The default mock provider shows the matching text directly. Both let you verify the room.</aside>
+<p>Now ask “Who teaches the robotics workshop?” The note gives no instructor. A matching passage can still appear because it mentions the workshop. Treat any proposed name as unsupported.</p>
+</section>
+<section id="sources"><small>02 &nbsp; / &nbsp; Source guide</small>
+<h2>Choose what to search</h2>
+<table><thead><tr><th>Source</th><th>What to provide</th></tr></thead><tbody>
+<tr><td>Text note</td><td>A nonempty UTF-8 .txt file up to 2 MB. Use descriptive headings to make specific terms easier to find.</td></tr>
+<tr><td>PDF</td><td>A valid .pdf file up to 20 MB. Allow time for Docling to extract text and document structure. Keep the original handy for checking page references.</td></tr>
+<tr><td>Webpage</td><td>A direct public HTTP or HTTPS link to HTML up to 2 MB. Use the final address after redirects. Private addresses, embedded credentials and ports other than 80 or 443 are rejected.</td></tr>
+</tbody></table>
+<h3>Ask once or keep a webpage</h3>
+<ol><li>Scroll to <strong>Ask from a Webpage</strong>. Paste the URL and enter a specific question about the page.</li>
+<li>Leave <strong>Save this webpage to my Knowledge Base</strong> unchecked for a temporary question. Check it to keep the extracted text.</li>
+<li>Press <strong>Ask Webpage</strong>. Below the answer, check the title and the <strong>Temporary</strong> or <strong>Saved to Knowledge Base</strong> label.</li>
+<li>To ask again from a saved page, refresh the app and select its title under <strong>Your Knowledge Base</strong>. To check for updates, submit the live URL again.</li></ol>
+<aside><strong>What stays saved?</strong> The upload screen saves files automatically. A saved webpage is a snapshot. Each saved question searches one selected source, so ask separately to compare documents.</aside>
+<p>Use material you are allowed to share. The service uses a shared source list. OpenAI and Groq receive the question and retrieved passages when configured. Temporary webpage questions can also use these providers.</p>
+</section>
+<section id="answers"><small>03 &nbsp; / &nbsp; Reading results</small>
+<h2>Follow the evidence</h2>
+<p>After asking about a saved source, look below <strong>Answer</strong> for <strong>Retrieved sources</strong>. Each entry represents a passage supplied to the answer generator. Several entries can come from the same document.</p>
+<article><small>Example reference</small><br><strong>Source 1 &nbsp; · &nbsp; workshop.txt &nbsp; · &nbsp; Chunk 1</strong><br>The first match came from the first passage of the note. Open the note and search for “robotics workshop” to check the wording.</article>
+<ul><li><strong>Page or Pages</strong> points to the original PDF when page metadata is available. Check nearby headings and table labels for context.</li>
+<li><strong>Chunk</strong> identifies a section of extracted text. The interface counts from 1. The API’s <code>chunk_index</code> counts from 0.</li>
+<li><strong>“I couldn't find that information in the provided sources.”</strong> The system may have missed a passage, or the passage may lack the fact. Try a distinctive phrase from the original before drawing a conclusion.</li></ul>
+<h3>Make each question stand on its own</h3>
+<p>The request includes the current question and source ID. Earlier questions are left out. Repeat the topic and name the detail you want.</p>
+<table><thead><tr><th>Vague question</th><th>More useful question</th></tr></thead><tbody>
+<tr><td>When is it?</td><td>What time does the robotics workshop start?</td></tr>
+<tr><td>What about supplies?</td><td>What should participants bring to the robotics workshop?</td></tr>
+<tr><td>Summarize everything.</td><td>What are the three steps in the installation section?</td></tr></tbody></table>
+<p>Only a few passages reach the generator. Check the full document when completeness matters.</p>
+</section>
+<section id="rag"><small>04 &nbsp; / &nbsp; Under the hood</small>
+<h2>How RAG works</h2>
+<p><strong>Retrieval-augmented generation</strong> means the application looks up relevant text first, then gives that evidence to the answer generator. Saving a document does not train the model.</p>
+<div class="flow"><span>Extract text</span> → <span>Split into passages</span> → <span>Rank matches</span> → <span>Answer</span></div>
+<h3>1. Prepare the source</h3>
+<p>The service decodes notes, parses PDFs with Docling and extracts readable HTML from webpages. It keeps the extracted content and metadata of saved sources in <code>data/knowledge_sources.json</code>. Uploaded PDF files are parsed in a temporary directory.</p>
+<p>The splitter targets 500 characters per chunk. It uses document blocks and page information when available. Plain text can reuse up to 100 characters across adjacent chunks to preserve context. Boundaries vary with the content.</p>
+<h3>2. Choose passages</h3>
+<table><thead><tr><th>Request</th><th>Retrieval behavior</th></tr></thead><tbody>
+<tr><td>Direct webpage</td><td>Keyword search, up to 3 passages. The first answer is generated before optional saving, even in semantic mode.</td></tr>
+<tr><td>Saved · keyword</td><td>Splits the selected source at question time. Returns up to 3 distinct passages with positive scores.</td></tr>
+<tr><td>Saved · semantic</td><td>Encodes the question and searches Qdrant by cosine similarity, filtered by source ID. Up to 5 matches with a score threshold of 0.3.</td></tr></tbody></table>
+<p><strong>Keyword search</strong> rewards different matching terms, repeated occurrences up to three per term and a matching normalized phrase. It extracts English letters and underscores and removes common words. Include words alongside numbers.</p>
+<p><strong>Semantic search</strong> represents each passage as a list of numbers called an embedding. It can connect “equipment” with “laptop” even when the wording differs. Passage embeddings are indexed when saving in semantic mode.</p>
+<h3>3. Generate the answer</h3>
+<p>The service labels matches with titles and available page numbers. It instructs the model to use only that evidence and treat source text as untrusted. Empty retrieval returns the missing-information message without a model call. The mock provider echoes the labeled passages.</p>
+</section>
+<section id="setup"><small>05 &nbsp; / &nbsp; Local setup</small>
+<h2>Run Knowledge locally</h2>
+<p>Use two PowerShell terminals from the repository root. The commands assume Python, Node.js and npm are installed. Reuse an existing virtual environment if available.</p>
+<h3>Terminal 1 · Knowledge API</h3>
+<pre>cd ai-agents
+# Create the environment only on first use
+python -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+.\.venv\Scripts\python.exe -m uvicorn api:app --port 8000</pre>
+<h3>Terminal 2 · App</h3>
+<pre>cd frontend
+npm install
+npm run dev</pre>
+<p>Open <a href="http://localhost:5173/agents/knowledge">Knowledge Agent</a> or append <code>/agents/knowledge</code> to the address Vite prints. The frontend proxies <code>/api</code> to port 8000. Verify the service at <a href="http://127.0.0.1:8000/api/knowledge/sources">the sources endpoint</a>. An empty list <code>[]</code> is valid.</p>
+<h3>Choose how to search and answer</h3>
+<p>Edit the relevant entries in <code>ai-agents/.env</code> and restart the API. These are code defaults when no overrides are set. The provider settings are shared with other agents.</p>
+<pre>AI_PROVIDER=mock
+AI_MODEL=mock-model
+KNOWLEDGE_RETRIEVAL_MODE=keyword</pre>
+<p>For generated prose, set <code>AI_PROVIDER</code> to <code>openai</code> or <code>groq</code>, set <code>AI_MODEL</code> to an available model for that provider and supply <code>AI_API_KEY</code> privately. Keep secrets out of version control.</p>
+<h3>Enable semantic retrieval</h3>
+<pre>KNOWLEDGE_RETRIEVAL_MODE=semantic
+EMBEDDING_MODEL=all-MiniLM-L6-v2
+QDRANT_MODE=local
+QDRANT_STORAGE_PATH=data/qdrant
+QDRANT_COLLECTION=knowledge_chunks</pre>
+<p>For a Qdrant server, use <code>QDRANT_MODE=server</code>, set <code>QDRANT_URL</code> (default <code>http://localhost:6333</code>) and provide <code>QDRANT_API_KEY</code> if required.</p>
+<aside><strong>Already have saved documents?</strong> Keyword saves skip vector indexing. Stop the local API to release Qdrant storage, then run the following from <code>ai-agents</code>. The first run may need to download model files.</aside>
+<pre>.\.venv\Scripts\python.exe reindex_knowledge.py</pre>
+<p>Check the document and chunk totals, restart the API and repeat a known question. When changing embedding models, choose a fresh collection and reindex all saved sources so vectors use the same model.</p>
+</section>
+<section id="api"><small>06 &nbsp; / &nbsp; Developer reference</small>
+<h2>Knowledge API</h2>
+<p>All routes below share the prefix <code>/api/knowledge</code>. Try them in the <a href="http://127.0.0.1:8000/docs">local FastAPI explorer</a> under <strong>knowledge</strong>.</p>
+<table><thead><tr><th>Method and path</th><th>Inputs and result</th></tr></thead><tbody>
+<tr><td>POST /notes/upload</td><td>Multipart <code>file</code> and optional <code>save_to_kb</code>. Returns source ID, title, type, saved flag and character count.</td></tr>
+<tr><td>POST /pdf/upload</td><td>Same multipart fields. Also returns <code>block_count</code>.</td></tr>
+<tr><td>POST /webpage/ask</td><td>JSON with <code>url</code>, <code>question</code> and optional <code>save_to_kb</code>. Returns an answer and save status.</td></tr>
+<tr><td>GET /sources</td><td>Lists saved entries with <code>id</code>, <code>title</code>, <code>source_type</code> and <code>url</code>.</td></tr>
+<tr><td>POST /sources/ask</td><td>JSON with <code>source_id</code> and <code>question</code>. Searches the selected saved entry.</td></tr>
+<tr><td>DELETE /sources/{source_id}</td><td>JSON with <code>password</code>. Removes associated vectors first, then deletes the saved record. Requires an Argon2 hash in <code>KNOWLEDGE_ADMIN_PASSWORD_HASH</code>.</td></tr>
+</tbody></table>
+<article><strong>Direct API uploads default to temporary.</strong> Set <code>save_to_kb=true</code> to ask questions later. An unsaved file upload returns metadata only. Its ID cannot be used to query a saved source.</article>
+<h3>Ask about the workshop from PowerShell</h3>
+<p>After the walkthrough, run this with one saved file named workshop.txt.</p>
+<pre>$base = "http://127.0.0.1:8000/api/knowledge"
+$items = Invoke-RestMethod "$base/sources"
+$note = $items | Where-Object title -eq "workshop.txt" |
+    Select-Object -First 1
+if (!$note) { throw "Upload workshop.txt first" }
+$body = @{
+    source_id = $note.id
+    question = "Where is the robotics workshop?"
+} | ConvertTo-Json
+Invoke-RestMethod "$base/sources/ask" -Method Post `
+    -ContentType "application/json" -Body $body</pre>
+<p>Both question routes return <code>answer</code>, <code>sources</code>, <code>source_id</code>, <code>source_title</code>, <code>source_url</code> and <code>saved</code>. Each match contains its source ID, title, chunk index, score and optional page numbers. Scores rank passage relevance within a search. They do not measure answer accuracy.</p>
+</section>
+<section id="help"><small>07 &nbsp; / &nbsp; Troubleshooting</small>
+<h2>When something looks wrong</h2>
+<table><thead><tr><th>Symptom</th><th>What to try</th></tr></thead><tbody>
+<tr><td>Ask Question is disabled</td><td>Select one saved source and enter a question. Wait for any current request to finish.</td></tr>
+<tr><td>Answer repeats the text</td><td>Check <code>AI_PROVIDER</code>. Mock mode shows the retrieved passages. Use a configured model for a written answer.</td></tr>
+<tr><td>Webpage is rejected</td><td>Copy the final public HTML URL. For a PDF link, download the document and upload it. If the page needs JavaScript to show its text, save readable text as a UTF-8 note.</td></tr>
+<tr><td>File upload fails</td><td>Check size and format. Export a genuine PDF or resave the note as UTF-8. Renaming an extension does not convert the file.</td></tr>
+<tr><td>Saved source missing</td><td>Refresh the list. Check the saved flag and confirm the API started in ai-agents, since storage paths are relative. A stale ID returns 404.</td></tr>
+<tr><td>Semantic search misses an old note</td><td>Check the model, collection and Qdrant location. Follow the <a href="#setup">reindex steps</a> if the source predates semantic indexing.</td></tr>
+<tr><td>Deletion fails</td><td>403 indicates a rejected password. For 503 check the admin hash. For 500 inspect API logs and Qdrant connectivity. Verify both stores before retrying.</td></tr>
+</tbody></table>
+<h3>Where to look in the code</h3>
+<p>Start in <code>ai-agents/knowledge/</code>. Follow a request through <code>api.py</code> and <code>service.py</code>. Inspect <code>chunking.py</code> and <code>retrieval.py</code> for keyword matching, or <code>runtime.py</code>, <code>indexing.py</code> and <code>vector_store/qdrant_store.py</code> for semantic search. Both paths use <code>answering.py</code> to assemble evidence and <code>generator.py</code> for model responses.</p>
+<a href="#top">↑ Back to the guide</a>
+</section></main></html>

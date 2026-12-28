@@ -12,6 +12,10 @@ export default defineConfig({
   },
   server: {
     proxy: {
+      "/stat-api": {
+        target: "http://127.0.0.1:8017",
+        rewrite: path => path.replace(/^\/stat-api/, ""),
+      },
       "/api": {
         target: "http://127.0.0.1:8000",
         changeOrigin: true,

@@ -1,6 +1,8 @@
 
 # DevOrbit - AI Agent Engine
 
+**Knowledge Agent** · [Open the RAG guide](knowledge-guide.html) in a browser for a walkthrough, retrieval details, configuration and API examples.
+
 ## Overview
 
 DevOrbit AI Agent Engine is a Python-based framework for building and experimenting with tool-using AI agents.
@@ -174,10 +176,9 @@ Tests use mocked OpenAI responses and do not require live API calls.
 ## Known Limitations
 
 - No persistent conversation memory between CLI requests
-- No RAG or vector database integration
 - No multi-agent orchestration
 - No external tool execution sandbox
-- No DevOrbit frontend integration yet
+- The Knowledge Agent UI is available at `/agents/knowledge` and searches one source per question.
 - Live OpenAI API behavior has not yet been verified end-to-end
 
 ## Roadmap
@@ -185,8 +186,6 @@ Tests use mocked OpenAI responses and do not require live API calls.
 1. Complete AI Agent integration validation
 2. Integrate the agent engine with DevOrbit AI Lab
 3. Add agent state and conversation memory
-4. Introduce RAG capabilities
-5. Add evaluation and observability
-6. Develop AI-assisted learning experiences
-7. Expand developer tools and AI workflows
-```
+4. Add evaluation and observability
+5. Develop AI-assisted learning experiences
+6. Expand developer tools and AI workflows

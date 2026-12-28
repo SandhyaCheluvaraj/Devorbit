@@ -47,6 +47,22 @@ export const navigation = [
     ],
   },
   {
+    title: "StatForge",
+    icon: ChartLine,
+    children: [
+      { title: "Overview", icon: LayoutDashboard, path: "/statforge" },
+      { title: "Datasets", icon: Database, path: "/statforge/datasets" },
+      { title: "Data quality", icon: ClipboardCheck, path: "/statforge/quality" },
+      { title: "Data explorer", icon: Search, path: "/statforge/explorer" },
+      { title: "Statistics", icon: ChartLine, path: "/statforge/statistics" },
+      { title: "Experiments", icon: FlaskConical, path: "/statforge/experiments" },
+      { title: "Reports", icon: FileSearch, path: "/statforge/reports" },
+      { title: "Analysis history", icon: History, path: "/statforge/history" },
+      { title: "Background jobs", icon: Activity, path: "/statforge/jobs" },
+      { title: "Administration & audit", icon: ShieldCheck, path: "/statforge/admin" },
+    ],
+  },
+  {
     title: "AI Agents",
     icon: Bot,
     children: [

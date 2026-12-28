@@ -1,0 +1,11 @@
+# StatForge
+- [x] Inspect workspace, branch, source schema, navigation and runtime exclusions
+- [x] Phase 1 catalog, uploads, exploration and statistics
+- [x] Phase 2 scientific tests, quality, comparisons and visualization
+- [x] Phase 3 permissions, lineage, jobs, audit and reporting
+- [x] Integrate ten DevOrbit routes
+- [x] Verify isolated tests, type check, build and document
+- [x] 15 isolated pytest cases passed
+- [x] Chrome smoke check passed on temporary data including Plotly and a completed analysis
+- [x] Read-only scientific source checks passed for experiments, campaigns, material lots, trends, prediction, limits, deviations and quality
+- [x] Runtime exclusions verified and no changes staged

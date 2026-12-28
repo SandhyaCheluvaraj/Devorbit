@@ -10,6 +10,9 @@ import type { ComponentType } from "react";
 import AppLayout from "./components/layout/AppLayout";
 import { navigation } from "./config/navigation";
 
+import { lazy, Suspense } from "react";
+const StatForge = lazy(() => import("./pages/StatForge"));
+
 // Existing pages
 import Dashboard from "./pages/Dashboard";
 import GeneralAgent from "./pages/GeneralAgent";
@@ -64,7 +67,9 @@ export default function App() {
                 key={page.path}
                 path={page.path}
                 element={
-                  Component
+                  page.path.startsWith("/statforge")
+                    ? <Suspense fallback={<div className="animate-pulse">Loading StatForge...</div>}><StatForge /></Suspense>
+                    : Component
                     ? <Component />
                     : <Placeholder title={page.title} />
                 }

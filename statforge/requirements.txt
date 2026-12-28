@@ -1,0 +1,17 @@
+fastapi>=0.115,<1
+uvicorn
+python-multipart
+python-dotenv
+pydantic>=2
+SQLAlchemy>=2,<3
+pandas>=2.2,<3
+numpy>=2,<3
+scipy>=1.14
+statsmodels>=0.14.5
+PyJWT>=2.10
+argon2-cffi
+openpyxl
+defusedxml
+reportlab
+pytest
+httpx<0.29
